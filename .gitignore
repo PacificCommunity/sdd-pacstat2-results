@@ -52,5 +52,5 @@ rsconnect/
 output/*
 data/*
 !data/pacstat2-pdo.csv
-!data/README.txt
+!data/README.md
 !output/indicator_list.csv
