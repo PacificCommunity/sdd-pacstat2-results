@@ -73,8 +73,10 @@ filter(valid_combos, combined_series == "SI_POV_DAY1 sdgs")
 
 # filter(valid_combos, grepl("disability", combined_series)) |> View()
 
-# A version of this for public / explanatory use, and which we will track in
-# GitHub  because it should only change slowly if at all over time:
+# A version of this for public / explanatory use. The version of this generated
+# in October 2026 is copied over and committed to Git in the raw-data folder,
+# but the chunk below will make an updated version of this which over time is
+# expected to change from the october 2026 version:
 valid_combos |>
   count(combined_series) |>
   mutate(
@@ -85,7 +87,7 @@ valid_combos |>
   mutate(label = replace_na(label, "")) |>
   select(indicator, n, label) |>
   arrange(desc(n)) |>
-  write_csv("output/indicator_list.csv")
+  write_csv("output/indicator-list.csv")
 
 
 # and we want all the countries that exist:
