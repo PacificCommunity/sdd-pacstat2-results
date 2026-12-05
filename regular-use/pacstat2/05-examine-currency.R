@@ -19,6 +19,9 @@ source("setup.R")
 load("data/pacstat_pdo1_snapshot.rda")
 load("data/sdg_series_codelist.rda")
 
+# this target is in the Project Paper and is unchangeable:
+currency_target <- 0.38
+
 
 latest <- pacstat_pdo1_snapshot |>
   # decided remittances are out of scope
@@ -158,9 +161,6 @@ currency_country <- all_combos |>
     prop_current = mean(latest_date >= target_date)
   ) |>
   arrange(desc(prop_current))
-
-# this target is in the Project Paper and is unchangeable:
-currency_target <- 0.38
 
 # this target should be 803
 mi <- max(currency_country$number_possible)

@@ -4,7 +4,7 @@
 # These are:
 # 2. number of people usually resident (by sex and by rural/urban);
 #
-# 3. number of people with disabilities (by sex and by rural/urban);
+# 3. number of people with disabilities (by sex, age and by rural/urban);
 #
 # 4. size of participating labour force, formally employed, informally employed
 # and unemployed (by sex, by broad age group);
@@ -53,6 +53,7 @@ disability <- readSDMX(
   # combination
   rename(urbanisation = urbanization) |>
   distinct(geo_pict, freq, sex, age, urbanisation, obs_time)
+# Note that there are six age groups "Y05T14"  "Y25T54"  "Y55T64" "Y65T999" "Y15T24"  "_T"
 
 #-----------4. participating labour force, employed, etc------
 #
@@ -69,6 +70,7 @@ labour_stats <- readSDMX(
   filter(geo_pict %in% ida_picts) |>
   rename(urbanisation = urbanization) |>
   distinct(freq, geo_pict, indicator, sex, age, urbanisation, obs_time)
+# Here we have only five age groups as there is no Y05T14 for labour force stats
 
 #-----------5. births and deaths----------------- We have a couple of sources of
 # these
