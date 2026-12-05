@@ -16,7 +16,7 @@
 #
 # 7. tourist or visitor arrivals and departures (by sex);
 #
-# 8. remittances; (although this may be excluded from the eventual indicator, we
+# 8. remittances; (although this were excluded from the eventual PDO 1 indicator, we
 #    will keep counting it and just remember to knock it out when reporting)
 #
 # 9. employment (by broad industry); and
