@@ -83,7 +83,7 @@ filter(valid_combos, combined_series == "SI_POV_DAY1 sdgs")
 # in October 2026 is copied over and committed to Git in the raw-data folder,
 # but the chunk below will make an updated version of this which over time is
 # expected to change from the october 2026 version:
-valid_combos |>
+today_ind_lis <- valid_combos |>
   count(combined_series) |>
   mutate(
     indicator = gsub(" sdgs$", "", combined_series),
@@ -92,8 +92,31 @@ valid_combos |>
   left_join(sdg_series_codelist, by = c("indicator" = "series_id")) |>
   mutate(label = replace_na(label, "")) |>
   select(indicator, n, label) |>
-  arrange(desc(n)) |>
-  write_csv("output/indicator-list.csv")
+  arrange(desc(n))
+
+
+write_csv(today_ind_lis, "output/indicator-list.csv")
+
+
+# this target should be 803
+mi <- nrow(valid_combos)
+if (!mi == 803) {
+  pp_ind_list <- read_csv(
+    "raw-data/definitive-indicator-list-as-at-2026-10.csv",
+    col_types = "cic"
+  )
+
+  today_ind_lis |>
+    full_join(pp_ind_list, by = c("indicator")) |>
+    filter(n.y != n.x) |>
+    select(indicator, today = n.x, oct2026 = n.y) |>
+    print()
+
+  stop(glue(
+    "There are {mi} variable-breakdowns observed, differing from the 803 expected. Time to address Issue 12:
+      https://github.com/PacificCommunity/sdd-pacstat2-results/issues/12"
+  ))
+}
 
 
 # and we want all the countries that exist:
@@ -130,6 +153,7 @@ all_combos <- latest |>
     )
   )
 
+
 #-------------------------what are the results - how many indicators are current and how many not?------------------
 
 # In total, all countries pooled together. The value in the `prop_current`
@@ -161,15 +185,6 @@ currency_country <- all_combos |>
     prop_current = mean(latest_date >= target_date)
   ) |>
   arrange(desc(prop_current))
-
-# this target should be 803
-mi <- max(currency_country$number_possible)
-if (!mi == 803) {
-  stop(glue(
-    "There are {mi} variable-breakdowns observed, differing from the 803 expected. Time to address Issue 12:
-      https://github.com/PacificCommunity/sdd-pacstat2-results/issues/12"
-  ))
-}
 
 
 p1 <- currency_country |>
