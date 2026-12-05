@@ -48,9 +48,16 @@ po/*~
 # RStudio Connect folder
 rsconnect/
 
-# objects in output (other than the README which is already committed)
+# objects in output (other than the README which is already committed, and the list of indicators last collected)
 output/*
+!output/indicator_list.csv
+
+# objects in data other than the list of indicators present that grows over time
 data/*
 !data/pacstat2-pdo.csv
 !data/README.md
-!output/indicator_list.csv
+
+# compilation junk from previewing README files
+README_files/*
+README.html
+
