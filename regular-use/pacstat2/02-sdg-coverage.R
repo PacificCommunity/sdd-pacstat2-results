@@ -180,3 +180,57 @@ sdgs <- bind_rows(sdgs_list) |>
 stopifnot(
   nrow(filter(bind_rows(sdgs_list), is.na(obs_value))) == 0
 )
+
+#------------------------Adjustments to bring back to what was in the baseline-------------
+# this is a fairly ad hoc treatment of Issue 12. It needs to be improved upon
+# sdgs_full <- sdgs
+
+#' function to compact an indicator down to just one dimension, counting it as a score for
+#' a country if they have any observation, regardless of dimensions
+compact_sdg <- function(sdgs, this_indicator) {
+  d1 <- sdgs |>
+    filter(indicator == this_indicator) |>
+    distinct(series, ref_area, country, obs_tme) |>
+    # we are going to presume/pretend that if a country has a single observation
+    # the dimensions are all _T This is a bit dangerous so use with care, and
+    # ideally put some check for the realism of this by seeing what comginations
+    # of variables is actually present for this partciular indicator
+    mutate(
+      sex = "_T",
+      age = "_T",
+      urbanisation = "_T",
+      disability_status = "_T"
+    )
+
+  d2 <- sdgs |>
+    filter_out(indicator == this_indicator) |>
+    rbind(d1)
+
+  return(d1)
+}
+
+sdgs2 <- sdgs |>
+  # Only total number under poverty line was in the db in October so that is what we have to keep reporting against:
+  filter_out(
+    series == "SI_POV_NAHC" &
+      (sex != "_T" |
+        age != "_T" |
+        urbanisation != "_T" |
+        disability_status != "_T")
+  ) |>
+  # coverage of benefits was only available by sex:
+  filter_out(
+    series == "SI_COV_BENFTS" &
+      (age != "_T" |
+        urbanisation != "_T" |
+        disability_status != "_T")
+  ) |>
+  # coverage of youth/adult literacy was available by sex (3 categories) and age (4
+  # categories: 15-24, 15-99, 25-64, 65-99) but since October one observation has
+  # come in with sex = F anmd age = Y_GE15 so we have to filter that out:
+  filter_out(series == "SE_ADT_LITR" & age == "Y_GE15")
+# coverage of prop young people with minimum reading and math used to have just one
+
+filter(sdgs2, series == "SE_TOT_PRFL") |>
+  count(sex, age, urbanisation, disability_status, country) |>
+  arrange(country, age, sex)
