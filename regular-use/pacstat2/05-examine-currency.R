@@ -141,6 +141,13 @@ currency_total <- all_combos |>
     prop_current = mean(latest_date >= target_date)
   )
 
+message(
+  glue(
+    "We currently have total pooled currency of {percent(currency_total$prop_current, accuracy = 1)}, compared to our {currency_target * 100}% target by 2032."
+  )
+)
+
+
 # By country:
 currency_country <- all_combos |>
   group_by(combined_country) |>

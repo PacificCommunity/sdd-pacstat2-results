@@ -18,15 +18,6 @@
 #
 # Peter Ellis August 2026
 
-# Set up R packages and other functionality
-source("setup.R")
-
-# Coverage of the relevant SDGs:
-source("regular-use/pacstat2/02-sdg-coverage.R")
-
-# Coverage of the other statistics:
-source("regular-use/pacstat2/03-pacstat-non-sdgs-coverage.R")
-
 # Make a summary table of the number of observations as now:
 latest_update <- tribble(
   ~type                    , ~number_obs                       ,
