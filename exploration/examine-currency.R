@@ -3,17 +3,18 @@ source("setup.R")
 # This script is to estimate how "current" the data in PDH.Stat that meets
 # PacStat 2 "core statistics" definition. Where currency is defined as within 5
 # years, except for CPI which is within 3 months, of today's date.
-
+#
+# This script is actually stand-alone, so long as you have previously run the
+# code to take a snapshot of the data. That's because it loads up
+# previously-prepared versions of the data. For reporting purposes, you should
+# alwyas make sure you are working with a refreshed version of the data (very
+# important given we are trying to measure the currency of the data).
+#
 # These next two files are created when you run the
 # regular-use/pacstat2/pacstats2-pdo-monitor.R script. Git ignores them, so you
 # need to re-run that in order to have them.
-
-# TODO - the intent is to count CPI as not current if it is 3 months out of
-# date. But the approach below is much cruder, it does this if the most recent
-# observation is not in the current year. If it's March, this works, but
-# otherwise it will get a different result. So the TODO is to fix this, which
-# will involve mucking around with the horrible types of dates in the original
-# CPI data (eg 2025Q4 and similar)
+#
+#
 
 load("data/pacstat_pdo1_snapshot.rda")
 load("data/sdg_series_codelist.rda")
@@ -46,7 +47,7 @@ latest <- pacstat_pdo1_snapshot |>
   )
 
 # we want all the combinations of sex, age, other composite breakdowns, and
-# series that actually exist::
+# series that actually exist. As at October 2026 there were 803 rows in this:
 valid_combos <- latest |>
   distinct(
     combined_series,
@@ -66,11 +67,13 @@ valid_combos <- latest |>
     expand.grid(combined_series = "migration", sex = c("_T", "M", "F"))
   )
 
+
 # note that this includes only valid combinations, not a full cross join of all
 # dimensions. For example we have poverty by age, poverty by sex, poverty by
 # urbanisatio, but not poverty by age and sex at once:
 filter(valid_combos, combined_series == "SI_POV_DAY1 sdgs")
 
+# Or this next line could be run if you wanted to see all those with 'disability' in their name:
 # filter(valid_combos, grepl("disability", combined_series)) |> View()
 
 # A version of this for public / explanatory use. The version of this generated
@@ -96,7 +99,7 @@ countries <- latest |>
 
 # we want every combination of series, sex and age that exists, for each
 # country. And where there was no observation for that series/sex/age combo for
-# that country, it gets a latest observation year of 0.
+# that country, it gets a latest observation date of the year 1000.
 all_combos <- latest |>
   right_join(
     crossing(
@@ -115,7 +118,7 @@ all_combos <- latest |>
     )
   ) |>
   mutate(
-    # if there's no data, we say the latest observation was in year zero:
+    # if there's no data, we say the latest observation was in 1000 AD:
     latest_date = replace_na(latest_date, as.Date("1000-01-01")),
     target_date = if_else(
       combined_series == "IDX cpi",
@@ -125,11 +128,11 @@ all_combos <- latest |>
   )
 
 #-------------------------what are the results - how many indicators are current and how many not?------------------
-glimpse(all_combos)
-arrange(all_combos, latest_date)
 
-
-# In total:
+# In total, all countries pooled together. The value in the `prop_current`
+# columns here is PDO 1. Running this in December 2026 but with October's data I
+# get 26.4%, slightly different from the 27% we got in October (to be expected
+# as the comparison made is to today's date):
 currency_total <- all_combos |>
   summarise(
     number_possible = n(),
@@ -149,8 +152,18 @@ currency_country <- all_combos |>
   ) |>
   arrange(desc(prop_current))
 
+# this target is in the Project Paper and is unchangeable:
 currency_target <- 0.38
+
+# this target should be 803
 mi <- max(currency_country$number_possible)
+if (!mi == 803) {
+  stop(glue(
+    "There are {mi} variable-breakdowns observed, differing from the 803 expected. Time to address Issue 12:
+      https://github.com/PacificCommunity/sdd-pacstat2-results/issues/12"
+  ))
+}
+
 
 p1 <- currency_country |>
   ggplot(aes(x = number_present, y = prop_current)) +
@@ -168,7 +181,9 @@ p1 <- currency_country |>
   labs(
     x = "Number of actual indicators available in PDH.Stat",
     y = "Proportion of all indicators that are 'current'",
-    title = "A new target for IDA countries - 38% of indicators 'current' by 2032",
+    title = glue(
+      "A new target for IDA countries - {currency_target * 100}% of indicators 'current' by 2032"
+    ),
     subtitle = "Current usually means 5 years old or less"
   )
 
@@ -198,7 +213,9 @@ p2 <- currency_country |>
   labs(
     x = "Number of actual indicators available in PDH.Stat\n(out of 803 potential indicators as at late 2026)",
     y = "Number that are 'current'",
-    title = "A new target for IDA countries - 38% of indicators 'current' by 2032",
+    title = glue(
+      "A new target for IDA countries - {currency_target * 100}% of indicators 'current' by 2032"
+    ),
     subtitle = "'Current' usually 5 years old or less for most indicators; 3 months for CPI.",
     caption = "Source: SPC analysis using PDH.Stat"
   ) +
@@ -208,7 +225,7 @@ svg("output/currency-by-country.svg", width = 6, height = 6.5)
 print(p2)
 dev.off()
 
-# variant without such an emphasis on the target
+# variant without such an emphasis on the target, used in more general presentations
 p2a <- currency_country |>
   ggplot(aes(x = number_present, y = number_current)) +
   geom_point(colour = spc_cols(2), size = 4) +
@@ -232,7 +249,15 @@ svg("output/currency-by-country-no-target.svg", width = 6, height = 6.5)
 print(p2a)
 dev.off()
 
-#--------------------------by indicator type--------------
+#--------------------------by indicator type-------------- This generates a
+# table we would probably want to use in our actual reporting and is very useful
+# for seeing where there is potential to improve the statistic, if we want to
+# optimise around it (in general we do not want to be too focused on this! but
+# we might find at some point we need to accelerate to be really sure we are
+# going to meet the target)
+
+# TODO - export this in some nice format suitable for a report, or perhaps this
+# whole thing becomes a Quarto document.
 all_combos |>
   mutate(series_type = gsub(".*\\s", "", combined_series)) |>
   group_by(series_type) |>
