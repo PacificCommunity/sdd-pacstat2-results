@@ -77,7 +77,9 @@ newer_combos <- latest |>
 # removing some data and give some clues about what it is:
 if (nrow(newer_combos) > 0) {
   warning(
-    "Found some combinations of indicators that weren't in the baseline and won't be counted (this is expected)"
+    glue(
+      "Found {nrow(newer_combos)} observations of data with combinations of indicators/breakdowns that weren't in the baseline and won't be counted (this is expected)."
+    )
   )
 
   newer_combos |>
@@ -383,4 +385,6 @@ all_combos |>
     number_current = sum(latest_date >= target_date),
     prop_current = mean(latest_date >= target_date)
   ) |>
-  arrange(desc(number_possible))
+  arrange(desc(number_possible)) |>
+  knitr::kable() |>
+  print()
