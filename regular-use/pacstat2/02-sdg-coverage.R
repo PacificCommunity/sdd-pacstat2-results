@@ -189,8 +189,8 @@ stopifnot(
 #' a country if they have any observation, regardless of dimensions
 compact_sdg <- function(sdgs, this_indicator) {
   d1 <- sdgs |>
-    filter(indicator == this_indicator) |>
-    distinct(series, ref_area, country, obs_tme) |>
+    filter(series == this_indicator) |>
+    distinct(series, ref_area, country, obs_time) |>
     # we are going to presume/pretend that if a country has a single observation
     # the dimensions are all _T This is a bit dangerous so use with care, and
     # ideally put some check for the realism of this by seeing what comginations
@@ -203,21 +203,15 @@ compact_sdg <- function(sdgs, this_indicator) {
     )
 
   d2 <- sdgs |>
-    filter_out(indicator == this_indicator) |>
+    filter_out(series == this_indicator) |>
     rbind(d1)
 
-  return(d1)
+  return(d2)
 }
 
 sdgs2 <- sdgs |>
   # Only total number under poverty line was in the db in October so that is what we have to keep reporting against:
-  filter_out(
-    series == "SI_POV_NAHC" &
-      (sex != "_T" |
-        age != "_T" |
-        urbanisation != "_T" |
-        disability_status != "_T")
-  ) |>
+  compact_sdg("SI_POV_NAHC") |>
   # coverage of benefits was only available by sex:
   filter_out(
     series == "SI_COV_BENFTS" &
@@ -228,9 +222,17 @@ sdgs2 <- sdgs |>
   # coverage of youth/adult literacy was available by sex (3 categories) and age (4
   # categories: 15-24, 15-99, 25-64, 65-99) but since October one observation has
   # come in with sex = F anmd age = Y_GE15 so we have to filter that out:
-  filter_out(series == "SE_ADT_LITR" & age == "Y_GE15")
-# coverage of prop young people with minimum reading and math used to have just one
-
-filter(sdgs2, series == "SE_TOT_PRFL") |>
-  count(sex, age, urbanisation, disability_status, country) |>
-  arrange(country, age, sex)
+  filter_out(series == "SE_ADT_LITR" & age == "Y_GE15") |>
+  # coverage of prop young people with minimum reading and math used to have just one
+  compact_sdg("SE_TOT_PRFL") |>
+  # coverage of material footprint per capita used to have 4 dimensions, since
+  # then age = Y_GE18 has come in so we knock that out:
+  filter_out(series == "SD_MDP_MUHC" & age == "Y_GE18") |>
+  # participation in organised learning was available by sex in October 2026 but
+  # since then some rural/urban breakdowns came in so we knock them out:
+  filter_out(
+    series == "SE_PRE_PARTN" &
+      (urbanisation != "_T" |
+        disability_status != "_T" |
+        age != "_T")
+  )
