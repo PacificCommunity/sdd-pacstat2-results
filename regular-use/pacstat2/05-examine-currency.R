@@ -19,6 +19,11 @@ source("setup.R")
 load("data/pacstat_pdo1_snapshot.rda")
 load("data/sdg_series_codelist.rda")
 
+
+#------------------cutting down the indicators available to just the dimensions that match those used in October 2026-------------
+
+#-----------------------
+
 # this target is in the Project Paper and is unchangeable:
 currency_target <- 0.38
 

@@ -66,7 +66,7 @@ write_csv(latest_update, file = datafile, append = append)
 # etc) which we will want to use for analysis such as what dates are covered,
 # which indicators appear most often, etc.
 pacstat_pdo1_snapshot <- bind_rows(
-  mutate(sdgs_per_baseline(sdgs), dataset = "sdgs"),
+  mutate(sdgs, dataset = "sdgs"),
   mutate(census_pop, dataset = "census_pop"),
   mutate(disability, dataset = "disability"),
   mutate(labour_stats, dataset = "labour_stats"),
