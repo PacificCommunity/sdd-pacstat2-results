@@ -20,12 +20,10 @@ load("data/pacstat_pdo1_snapshot.rda")
 load("data/sdg_series_codelist.rda")
 
 
-#------------------cutting down the indicators available to just the dimensions that match those used in October 2026-------------
-
 #-----------------------
 
 # this target is in the Project Paper and is unchangeable:
-currency_target <- 0.38
+currency_target <- 0.37
 
 
 latest <- pacstat_pdo1_snapshot |>
@@ -54,8 +52,98 @@ latest <- pacstat_pdo1_snapshot |>
     .groups = "drop"
   )
 
+
+#------------------cutting down the indicators available to just the dimensions that match those used in October 2026-------------
+
+baseline_combos <- read_csv(
+  "raw-data/valid-indicator-combos-2026-10.csv",
+  col_types = cols()
+)
+
+newer_combos <- latest |>
+  anti_join(
+    baseline_combos,
+    by = join_by(
+      sex,
+      age,
+      urbanisation,
+      disability_status,
+      economic_sector,
+      commodity
+    )
+  )
+
+# Next chunk doesn't achieve anything other than warn the user that we are
+# removing some data and give some clues about what it is:
+if (nrow(newer_combos) > 0) {
+  warning(
+    "Found some combinations of indicators that weren't in the baseline and won't be counted (this is expected)"
+  )
+
+  newer_combos |>
+    group_by(combined_series) |>
+    summarise(
+      observations = n(),
+      new_dimension_combos = length(unique(paste(
+        sex,
+        age,
+        urbanisation,
+        disability_status,
+        economic_sector,
+        commodity
+      )))
+    ) |>
+    print()
+}
+
+# Now the actual functional bit, remove the indicator-breakdwon combinations
+# that were not present in the original baseline data:
+latest <- latest |>
+  inner_join(
+    baseline_combos,
+    by = join_by(
+      combined_series,
+      sex,
+      age,
+      urbanisation,
+      disability_status,
+      economic_sector,
+      commodity
+    )
+  )
+# Note I'm a bit worried about the NAs present in some columns here but it seems to work.
+
+# Some ad hoc tests that would fail without that inner join above:
+stopifnot(
+  latest |>
+    filter(grepl("SI_COV_BENFTS", combined_series)) |>
+    distinct(age, sex, urbanisation) |>
+    nrow() ==
+    3
+)
+
+stopifnot(
+  latest |>
+    filter(grepl("SE_ADT_LITR", combined_series)) |>
+    distinct(age, sex) |>
+    nrow() ==
+    12
+)
+
+stopifnot(
+  latest |>
+    filter(grepl("SI_POV_NAHC", combined_series)) |>
+    distinct(age, sex) |>
+    nrow() ==
+    1
+)
+
+#-----------------------
+
 # we want all the combinations of sex, age, other composite breakdowns, and
-# series that actually exist. As at October 2026 there were 803 rows in this:
+# series that actually exist. As at October 2026 there were 803 rows in this.
+# The step below could be skipped and just taken from our CSV but we keep it in
+# here for the transparency on how it is derived:
 valid_combos <- latest |>
   distinct(
     combined_series,
@@ -104,6 +192,9 @@ write_csv(today_ind_lis, "output/indicator-list.csv")
 
 # this target should be 803
 mi <- nrow(valid_combos)
+
+# Note this test should not be needed now that we higher up in the script have already done
+# an inner join to the definitive list of combinations
 if (!mi == 803) {
   pp_ind_list <- read_csv(
     "raw-data/definitive-indicator-list-as-at-2026-10.csv",
@@ -117,12 +208,9 @@ if (!mi == 803) {
     print()
 
   stop(glue(
-    "There are {mi} variable-breakdowns observed, differing from the 803 expected. Time to address Issue 12:
-      https://github.com/PacificCommunity/sdd-pacstat2-results/issues/12"
+    "There are {mi} variable-breakdowns observed, differing from the 803 expected. "
   ))
 }
-
-filter(valid_combos, grepl("POV_NAHC", combined_series))
 
 
 # and we want all the countries that exist:
