@@ -70,7 +70,6 @@ valid_combos <- latest |>
     expand.grid(combined_series = "migration", sex = c("_T", "M", "F"))
   )
 
-
 # note that this includes only valid combinations, not a full cross join of all
 # dimensions. For example we have poverty by age, poverty by sex, poverty by
 # urbanisatio, but not poverty by age and sex at once:
@@ -108,7 +107,7 @@ if (!mi == 803) {
 
   today_ind_lis |>
     full_join(pp_ind_list, by = c("indicator")) |>
-    filter(n.y != n.x) |>
+    filter(n.y != n.x | is.na(n.y)) |>
     select(indicator, today = n.x, oct2026 = n.y) |>
     print()
 
@@ -117,6 +116,8 @@ if (!mi == 803) {
       https://github.com/PacificCommunity/sdd-pacstat2-results/issues/12"
   ))
 }
+
+filter(valid_combos, grepl("POV_NAHC", combined_series))
 
 
 # and we want all the countries that exist:
