@@ -60,3 +60,6 @@ data/*
 README_files/*
 README.html
 
+# ignore UN's SDGs files
+*.zip
+*.xlsx

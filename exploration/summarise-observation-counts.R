@@ -1,5 +1,10 @@
 source("setup.R")
 
+# Script draws a chart of how many statistics are in PDH.Stat by reference year.
+# Note the definition of statistics used here is broader than the core
+# statistics in PacStat 2 (e.g. it includes remittances). Use only for generaly
+# illustrations.
+
 load("data/pacstat_pdo1_snapshot.rda")
 load("data/sdg_series_codelist.rda")
 

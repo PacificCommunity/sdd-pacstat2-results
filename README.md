@@ -29,3 +29,4 @@ The following indicators particularly lend themselves to automated reporting, th
 * PDO 1
 * IR 1.5
 
+The script regular-use/pacstat2/00-pacstat2-build.R should run cleanly and be execute every few months. As well as give us the latest value of the headline indicators, it saves a snapshot of the number and currency of indicators in PDH.Stat.

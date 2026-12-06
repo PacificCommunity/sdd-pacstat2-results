@@ -1,8 +1,12 @@
-#------------------------Adjustments to bring back to what was in the baseline-------------
-# this is a fairly ad hoc treatment of Issue 12. It needs to be improved upon to
-# systematically take a definitive combination of dimensions and just inner join
-# to that. So really this is more for interim work to get to that point. Probably eventually
-# we will not need these functions at all.
+#------------------------Adjustments to bring back to what was in the
+# baseline------------- this is a historical fairly ad hoc treatment of Issue
+# 12. It was improved on by keeping a CSV of the definitive combination of
+# dimensions and indicators used at baseline and just doing an inner join to it
+# (in regular-use/pacstat2/05-examine-currency.R) before calculating the
+# performance indicator itself.
+
+# so these functions are of historical interest and in case we ever need to do
+# this in a different way to the inner join approach
 
 #' Helper function to compact an indicator down to just one dimension, counting it as a score for
 #' a country if they have any observation, regardless of dimensions
@@ -28,6 +32,8 @@ compact_sdg <- function(sdgs, this_indicator) {
   return(d2)
 }
 
+#' Helper function to compact some indicator-dimension combinations that are
+#' present now in PDH.Stat but weren't at the time the baseline was set.
 sdgs_per_baseline <- function(sdgs) {
   sdgs2 <- sdgs |>
     # Only total number under poverty line was in the db in October so that is what we have to keep reporting against:
@@ -41,7 +47,7 @@ sdgs_per_baseline <- function(sdgs) {
     ) |>
     # coverage of youth/adult literacy was available by sex (3 categories) and age (4
     # categories: 15-24, 15-99, 25-64, 65-99) but since October one observation has
-    # come in with sex = F anmd age = Y_GE15 so we have to filter that out:
+    # come in with sex = F and age = Y_GE15 so we have to filter that out:
     filter_out(series == "SE_ADT_LITR" & age == "Y_GE15") |>
     # coverage of prop young people with minimum reading and math used to have just one
     compact_sdg("SE_TOT_PRFL") |>
