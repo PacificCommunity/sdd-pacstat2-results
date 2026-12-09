@@ -49,7 +49,18 @@ po/*~
 rsconnect/
 
 # objects in output (other than the README which is already committed)
-output/
+output/*
+
+# objects in data other than the list of indicators present that grows over time
 data/*
 !data/pacstat2-pdo.csv
-!data/README.txt
+!data/README.md
+
+# compilation junk from previewing README files
+README_files/*
+README.html
+
+# ignore UN's SDGs files
+*.zip
+*.xlsx
+*.rda
