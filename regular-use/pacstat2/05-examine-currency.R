@@ -244,7 +244,7 @@ all_combos <- latest |>
     latest_date = replace_na(latest_date, as.Date("1000-01-01")),
     target_date = if_else(
       combined_series == "IDX cpi",
-      ymd(Sys.Date() - 120),
+      ymd(Sys.Date() - 90),
       ymd(paste0(year(Sys.Date()) - 5, "-01-01"))
     )
   )
